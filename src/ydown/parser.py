@@ -8,6 +8,10 @@ class LinksParser:
         sessions = []
         current_links = []
         current_opts = {}
+
+        if not self.file_path:
+            print("No file provided for parsing.")
+            return []
         
         try:
             with open(self.file_path, 'r', encoding='utf-8') as f:

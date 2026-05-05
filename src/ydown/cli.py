@@ -1,20 +1,23 @@
 import argparse
 import os
+from pathlib import Path
 from .utils import Utils
 from .parser import LinksParser
 from .downloader import VideoDownloader, MusicDownloader, YDownLogger
 from .bundler import Bundler
+from . import __version__
 
 class YDownCLI:
     def __init__(self):
         self.parser = argparse.ArgumentParser(description="Lean video & music downloader.")
+        self.parser.add_argument('--version', action='version', version=f'ydown v{__version__} (%(prog)s)')
         self.parser.add_argument('--format', '-f', default='1080')
         self.parser.add_argument('--audio-format', default='mp3')
         self.parser.add_argument('--quality', '-q', default='0')
         self.parser.add_argument('--dryrun', action='store_true')
         self.parser.add_argument('--bundle', help='Bundle name')
         self.parser.add_argument('--delete', action='store_true')
-        self.parser.add_argument('--links', default='links.txt')
+        self.parser.add_argument('--links', default=None)
         self.parser.add_argument('--subtitles', '-s', action='store_true', help='Download and embed subtitles')
 
     def run(self):
@@ -81,7 +84,10 @@ class YDownCLI:
                                 break
                 
                 if real_files:
-                    bundler.bundle(list(set(real_files)), session_bundle)
+                    # Save bundle in user's Downloads folder as well
+                    bundle_path = Path.home() / "Downloads" / "ydown" / session_bundle
+                    bundle_path.parent.mkdir(parents=True, exist_ok=True)
+                    bundler.bundle(list(set(real_files)), str(bundle_path))
 
 def main():
     YDownCLI().run()
